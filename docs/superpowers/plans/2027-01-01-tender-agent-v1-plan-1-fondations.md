@@ -19,7 +19,7 @@ au moment de les commencer, car ils dépendent de ce que le précédent aura mes
 |---|---|---|---|
 | **1. Fondations** (ce document) | verdict, portail, lecture des PDF, citations | `tender-agent fetch` lit un vrai dossier | 1, 2 |
 | **2. Extraction** | module `llm`, arbre de conditions, outil d'annotation, 10 dossiers annotés | rappel et coût mesurés sur 10 dossiers | 3 |
-| **3. Agent et reprise** | profils, vérification, commande `check`, PostgreSQL, Docker, serveur MCP | un dossier analysé depuis un client MCP, reprise après arrêt | 4, 5 |
+| **3. Agent et reprise** | profils, vérification, commande `check`, PostgreSQL, Docker, collecte `sync` limitée aux horaires du portail, serveur MCP | un dossier analysé depuis un client MCP, reprise après arrêt | 4, 5 |
 | **4. Évaluation finale** | 20 dossiers réservés, comparaison avec un seul prompt, README | scores publiés dans le README | 6 |
 
 ### À trancher au début du plan 2

@@ -77,7 +77,10 @@ Les étapes sont fixes. Seule l'étape 4 est un agent, avec des outils et un nom
 
 ### 4.1 Collecte
 
-- Une commande `sync` enregistre les fiches récentes de la catégorie dans la base.
+- Une commande `sync` enregistre les fiches récentes de la catégorie dans la base. C'est la seule collecte
+  automatique : elle refuse de démarrer, et s'arrête, hors de la plage 04:00-08:45 UTC demandée par le portail.
+- Une recherche ou un dossier demandé à la main (`search`, `fetch`, `check_eligibility`) reste possible à toute
+  heure, avec le même délai de 10 secondes.
 - Les PDF ne sont téléchargés que lorsqu'un dossier est demandé.
 - Au plus une requête toutes les 10 secondes, sans parallélisme, avec un User-Agent qui nomme le projet.
 - Chaque fichier est identifié par son empreinte SHA-256. Une nouvelle empreinte crée une nouvelle
@@ -283,8 +286,6 @@ README publie les résultats réels, même s'ils sont moins bons.
 - **Droits sur les documents** : un autre projet (Michrazon) a choisi, par prudence, de ne jamais télécharger
   ni résumer les dossiers du portail avant l'avis d'un avocat. Ici, les PDF restent en local et ne sont jamais
   republiés. La question doit être réglée avant une démo publique.
-- **Horaires de visite** : le portail demande aux robots de venir entre 04:00 et 08:45 UTC. Reste à décider si
-  cela s'applique aussi à un dossier demandé à la main.
 
 ## 16. Projets étudiés
 
