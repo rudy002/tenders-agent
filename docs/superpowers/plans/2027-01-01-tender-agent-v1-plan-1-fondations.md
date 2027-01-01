@@ -77,13 +77,13 @@ au moment de les commencer, car ils dépendent de ce que le précédent aura mes
 - Utilise : rien.
 - Fournit : `Status`, `Verdict`, `Kind`, `Quote`, `Condition`, `Group`, `iter_conditions(node)` ; `evaluate(node, statuses) -> Status | None` ; `decide(root, statuses, *, has_unreadable_pages) -> Decision(verdict, reasons)`.
 
-- [ ] **Étape 1 : Créer la branche**
+- [x] **Étape 1 : Créer la branche**
 
 ```bash
 git switch -c feat/v1-foundations
 ```
 
-- [ ] **Étape 2 : Protéger les secrets et les données locales**
+- [x] **Étape 2 : Protéger les secrets et les données locales**
 
 ```bash
 cat >> .gitignore <<'EOF'
@@ -95,7 +95,7 @@ data/
 EOF
 ```
 
-- [ ] **Étape 3 : Installer et configurer les outils**
+- [x] **Étape 3 : Installer et configurer les outils**
 
 ```bash
 uv add pydantic
@@ -124,7 +124,7 @@ testpaths = ["tests"]
 EOF
 ```
 
-- [ ] **Étape 4 : Écrire les tests**
+- [x] **Étape 4 : Écrire les tests**
 
 Contenu de `tests/test_verdict.py` :
 
@@ -224,7 +224,7 @@ def test_invalid_minimum_is_rejected(rule, minimum):
         group(rule, 2, minimum)
 ```
 
-- [ ] **Étape 5 : Vérifier qu'ils échouent**
+- [x] **Étape 5 : Vérifier qu'ils échouent**
 
 ```bash
 uv run pytest -q tests/test_verdict.py
@@ -232,7 +232,7 @@ uv run pytest -q tests/test_verdict.py
 
 Résultat attendu : échec avec `ModuleNotFoundError: No module named 'tender_agent.domain'`.
 
-- [ ] **Étape 6 : Écrire le code**
+- [x] **Étape 6 : Écrire le code**
 
 Contenu de `src/tender_agent/domain.py` :
 
@@ -393,7 +393,7 @@ def decide(
 Une démarche à faire (`submission_action`) est ignorée quand tout est exigé. Dans une alternative, elle compte
 comme `unknown` : l'entreprise peut encore choisir cette voie, donc répondre « non éligible » serait faux.
 
-- [ ] **Étape 7 : Vérifier que tout passe**
+- [x] **Étape 7 : Vérifier que tout passe**
 
 ```bash
 uv run ruff format . && uv run ruff check . && uv run mypy && uv run pytest -q
@@ -401,7 +401,7 @@ uv run ruff format . && uv run ruff check . && uv run mypy && uv run pytest -q
 
 Résultat attendu : aucune erreur, `23 passed`.
 
-- [ ] **Étape 8 : Ajouter la CI**
+- [x] **Étape 8 : Ajouter la CI**
 
 Contenu de `.github/workflows/ci.yml` :
 
@@ -429,7 +429,7 @@ jobs:
       - run: uv run pytest
 ```
 
-- [ ] **Étape 9 : Commit**
+- [x] **Étape 9 : Commit**
 
 ```bash
 git add -A
@@ -447,7 +447,7 @@ git commit -m "feat: compute eligibility verdicts from condition trees"
 - Utilise : rien.
 - Fournit : `parse_search(html) -> SearchPage(total, tenders)` ; `parse_tender(html, number) -> Tender` ; `Tender.latest_booklet() -> TenderDocument | None` ; `TenderDocument(id, kind, description, published_at)` ; `PortalFormatError` ; constantes `BOOKLET`, `CLARIFICATIONS`.
 
-- [ ] **Étape 1 : Écrire les tests**
+- [x] **Étape 1 : Écrire les tests**
 
 Contenu de `tests/test_portal_pages.py` :
 
@@ -546,7 +546,7 @@ def test_document_outside_the_known_layout_is_an_error():
         parse_tender(tender_page('<a class="download-link" data-name="A1"></a>'), "4000000001")
 ```
 
-- [ ] **Étape 2 : Vérifier qu'ils échouent**
+- [x] **Étape 2 : Vérifier qu'ils échouent**
 
 ```bash
 uv run pytest -q tests/test_portal_pages.py
@@ -554,7 +554,7 @@ uv run pytest -q tests/test_portal_pages.py
 
 Résultat attendu : échec avec `ModuleNotFoundError: No module named 'tender_agent.portal_pages'`.
 
-- [ ] **Étape 3 : Écrire le code**
+- [x] **Étape 3 : Écrire le code**
 
 Contenu de `src/tender_agent/portal_pages.py` :
 
@@ -704,7 +704,7 @@ def _required(parent: Tag, selector: str) -> str:
     return _text(tag)
 ```
 
-- [ ] **Étape 4 : Vérifier que tout passe**
+- [x] **Étape 4 : Vérifier que tout passe**
 
 ```bash
 uv run ruff format . && uv run ruff check . && uv run mypy && uv run pytest -q
@@ -712,7 +712,7 @@ uv run ruff format . && uv run ruff check . && uv run mypy && uv run pytest -q
 
 Résultat attendu : aucune erreur, `33 passed`.
 
-- [ ] **Étape 5 : Commit**
+- [x] **Étape 5 : Commit**
 
 ```bash
 git add src tests
@@ -731,13 +731,13 @@ git commit -m "feat: parse tender search and detail pages"
 - Utilise : `parse_search`, `parse_tender`, `SearchPage`, `Tender` (tâche 2).
 - Fournit : `PortalClient.search(page=0) -> SearchPage` ; `.tender(number) -> Tender` ; `.download(document_id, folder) -> DownloadedFile(path, sha256, size)` ; `PortalError`.
 
-- [ ] **Étape 1 : Installer les outils de test HTTP**
+- [x] **Étape 1 : Installer les outils de test HTTP**
 
 ```bash
 uv add --dev responses types-requests
 ```
 
-- [ ] **Étape 2 : Écrire les tests**
+- [x] **Étape 2 : Écrire les tests**
 
 Contenu de `tests/test_portal.py` :
 
@@ -854,7 +854,7 @@ def test_search_targets_the_it_category(client):
     assert sent["page"] == "2"
 ```
 
-- [ ] **Étape 3 : Vérifier qu'ils échouent**
+- [x] **Étape 3 : Vérifier qu'ils échouent**
 
 ```bash
 uv run pytest -q tests/test_portal.py
@@ -862,7 +862,7 @@ uv run pytest -q tests/test_portal.py
 
 Résultat attendu : échec avec `ImportError: cannot import name 'portal' from 'tender_agent'`.
 
-- [ ] **Étape 4 : Écrire le code**
+- [x] **Étape 4 : Écrire le code**
 
 Contenu de `src/tender_agent/portal.py` :
 
@@ -990,7 +990,7 @@ class PortalClient:
         self._last_request = self._clock()
 ```
 
-- [ ] **Étape 5 : Vérifier que tout passe**
+- [x] **Étape 5 : Vérifier que tout passe**
 
 ```bash
 uv run ruff format . && uv run ruff check . && uv run mypy && uv run pytest -q
@@ -998,7 +998,7 @@ uv run ruff format . && uv run ruff check . && uv run mypy && uv run pytest -q
 
 Résultat attendu : aucune erreur, `45 passed`.
 
-- [ ] **Étape 6 : Commit**
+- [x] **Étape 6 : Commit**
 
 ```bash
 git add pyproject.toml uv.lock src tests
@@ -1017,13 +1017,13 @@ git commit -m "feat: add a rate-limited portal client with retries"
 - Utilise : rien.
 - Fournit : `read_pdf(path) -> list[Page]` ; `Page(number, raw, text, state)` ; `PageState.READABLE | BLANK | UNREADABLE` ; `clean_text(raw) -> str` ; `UnsupportedDocument`.
 
-- [ ] **Étape 1 : Installer le lecteur de PDF**
+- [x] **Étape 1 : Installer le lecteur de PDF**
 
 ```bash
 uv add pypdfium2
 ```
 
-- [ ] **Étape 2 : Écrire les tests**
+- [x] **Étape 2 : Écrire les tests**
 
 Contenu de `tests/test_documents.py` :
 
@@ -1092,7 +1092,7 @@ def test_other_files_are_unsupported(tmp_path):
         read_pdf(path)
 ```
 
-- [ ] **Étape 3 : Vérifier qu'ils échouent**
+- [x] **Étape 3 : Vérifier qu'ils échouent**
 
 ```bash
 uv run pytest -q tests/test_documents.py
@@ -1100,7 +1100,7 @@ uv run pytest -q tests/test_documents.py
 
 Résultat attendu : échec avec `ModuleNotFoundError: No module named 'tender_agent.documents'`.
 
-- [ ] **Étape 4 : Écrire le code**
+- [x] **Étape 4 : Écrire le code**
 
 Contenu de `src/tender_agent/documents.py` :
 
@@ -1185,7 +1185,7 @@ def _image_coverage(page: pdfium.PdfPage) -> float:
 Une page est illisible si elle a moins de 20 lettres et si une image couvre au moins la moitié de sa surface.
 Un simple logo ne suffit donc pas à bloquer un dossier.
 
-- [ ] **Étape 5 : Vérifier que tout passe**
+- [x] **Étape 5 : Vérifier que tout passe**
 
 ```bash
 uv run ruff format . && uv run ruff check . && uv run mypy && uv run pytest -q
@@ -1193,7 +1193,7 @@ uv run ruff format . && uv run ruff check . && uv run mypy && uv run pytest -q
 
 Résultat attendu : aucune erreur, `56 passed`.
 
-- [ ] **Étape 6 : Commit**
+- [x] **Étape 6 : Commit**
 
 ```bash
 git add pyproject.toml uv.lock src tests
@@ -1211,7 +1211,7 @@ git commit -m "feat: read pdf pages and detect scanned ones"
 - Utilise : `Page`, `PageState` (tâche 4).
 - Fournit : `quote_is_on_page(quote, page_number, pages) -> bool`, utilisé au plan 2 pour remplir `Quote.verified`.
 
-- [ ] **Étape 1 : Écrire les tests**
+- [x] **Étape 1 : Écrire les tests**
 
 Contenu de `tests/test_quotes.py` :
 
@@ -1260,7 +1260,7 @@ def test_short_quotes_prove_nothing(quote):
     assert not quote_is_on_page(quote, 6, PAGES)
 ```
 
-- [ ] **Étape 2 : Vérifier qu'ils échouent**
+- [x] **Étape 2 : Vérifier qu'ils échouent**
 
 ```bash
 uv run pytest -q tests/test_quotes.py
@@ -1268,7 +1268,7 @@ uv run pytest -q tests/test_quotes.py
 
 Résultat attendu : échec avec `ModuleNotFoundError: No module named 'tender_agent.quotes'`.
 
-- [ ] **Étape 3 : Écrire le code**
+- [x] **Étape 3 : Écrire le code**
 
 Contenu de `src/tender_agent/quotes.py` :
 
@@ -1298,7 +1298,7 @@ def _key(text: str) -> str:
     return "".join(character for character in normalized if character.isalnum())
 ```
 
-- [ ] **Étape 4 : Vérifier que tout passe**
+- [x] **Étape 4 : Vérifier que tout passe**
 
 ```bash
 uv run ruff format . && uv run ruff check . && uv run mypy && uv run pytest -q
@@ -1306,7 +1306,7 @@ uv run ruff format . && uv run ruff check . && uv run mypy && uv run pytest -q
 
 Résultat attendu : aucune erreur, `64 passed`.
 
-- [ ] **Étape 5 : Commit**
+- [x] **Étape 5 : Commit**
 
 ```bash
 git add src tests
@@ -1325,7 +1325,7 @@ git commit -m "feat: verify quotes against pdf pages"
 - Utilise : `PortalClient`, `PortalError` (tâche 3), `BOOKLET`, `CLARIFICATIONS`, `PortalFormatError` (tâche 2), `read_pdf`, `UnsupportedDocument` (tâche 4).
 - Fournit : `main(argv=None, client=None) -> int` ; commandes `tender-agent search` et `tender-agent fetch NUMBER`.
 
-- [ ] **Étape 1 : Écrire les tests**
+- [x] **Étape 1 : Écrire les tests**
 
 Contenu de `tests/test_cli.py` :
 
@@ -1388,7 +1388,7 @@ def test_portal_errors_are_readable(capsys):
     assert "HTTP 404" in capsys.readouterr().err
 ```
 
-- [ ] **Étape 2 : Vérifier qu'ils échouent**
+- [x] **Étape 2 : Vérifier qu'ils échouent**
 
 ```bash
 uv run pytest -q tests/test_cli.py
@@ -1396,7 +1396,7 @@ uv run pytest -q tests/test_cli.py
 
 Résultat attendu : échec avec `ModuleNotFoundError: No module named 'tender_agent.cli'`.
 
-- [ ] **Étape 3 : Écrire le code**
+- [x] **Étape 3 : Écrire le code**
 
 Contenu de `src/tender_agent/cli.py` :
 
@@ -1470,7 +1470,7 @@ sed -i '' 's/tender-agent = "tender_agent:main"/tender-agent = "tender_agent.cli
 uv sync
 ```
 
-- [ ] **Étape 4 : Vérifier que tout passe**
+- [x] **Étape 4 : Vérifier que tout passe**
 
 ```bash
 uv run ruff format . && uv run ruff check . && uv run mypy && uv run pytest -q
@@ -1478,7 +1478,7 @@ uv run ruff format . && uv run ruff check . && uv run mypy && uv run pytest -q
 
 Résultat attendu : aucune erreur, `69 passed`.
 
-- [ ] **Étape 5 : Essayer sur le vrai portail**
+- [x] **Étape 5 : Essayer sur le vrai portail**
 
 ```bash
 uv run tender-agent search
@@ -1489,7 +1489,7 @@ uv run tender-agent fetch 9999999999
 Résultat attendu : une liste de 20 fiches ; un dossier principal avec `58 readable` (sauf mise à jour depuis) ;
 puis `Error: tender 9999999999: not found on the page`.
 
-- [ ] **Étape 6 : Commit**
+- [x] **Étape 6 : Commit**
 
 ```bash
 git add src tests pyproject.toml uv.lock
@@ -1499,6 +1499,6 @@ git commit -m "feat: add search and fetch commands"
 
 ## Fin du plan 1
 
-- [ ] Les deux commandes fonctionnent sur le portail.
+- [x] Les deux commandes fonctionnent sur le portail.
 - [ ] Avec ton accord : pousser la branche, ouvrir la pull request et vérifier que la CI est verte.
 - [ ] Écrire le plan 2.
