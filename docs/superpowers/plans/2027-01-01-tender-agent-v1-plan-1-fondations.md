@@ -685,7 +685,7 @@ def _parse_documents(soup: BeautifulSoup) -> tuple[TenderDocument, ...]:
 
 
 def _parse_date(text: str) -> datetime | None:
-    found = re.search(r"(\d33/\d33/\d56)(?:[\s,]+(\d33:\d33))?", text)
+    found = re.search(r"(\d{2}/\d{2}/\d{4})(?:[\s,]+(\d{2}:\d{2}))?", text)
     if found is None:
         return None
     # Without a time, a deadline runs until the end of the day.
