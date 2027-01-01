@@ -48,7 +48,7 @@ def test_server_errors_are_retried(client, fake_time, tmp_path):
     responses.get(FILE_URL, body=requests.ConnectionError())
     responses.get(FILE_URL, body=b"ok")
     assert client.download("A1", tmp_path).size == 2
-    assert fake_time.sleeps == [2.0, 4.0]
+    assert fake_time.sleeps == [20.0, 40.0]
 
 
 @responses.activate
@@ -61,10 +61,10 @@ def test_gives_up_after_three_attempts(client, tmp_path):
 
 @responses.activate
 def test_retry_after_is_respected(client, fake_time, tmp_path):
-    responses.get(FILE_URL, status=429, headers={"Retry-After": "7"})
+    responses.get(FILE_URL, status=429, headers={"Retry-After": "15"})
     responses.get(FILE_URL, body=b"ok")
     client.download("A1", tmp_path)
-    assert fake_time.sleeps == [7.0]
+    assert fake_time.sleeps == [15.0]
 
 
 @responses.activate
@@ -81,7 +81,7 @@ def test_requests_are_spaced(client, fake_time, tmp_path):
     responses.get(FILE_URL, body=b"ok")
     client.download("A1", tmp_path)
     client.download("A1", tmp_path)
-    assert fake_time.sleeps == [1.0]
+    assert fake_time.sleeps == [10.0]
 
 
 @responses.activate

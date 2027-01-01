@@ -17,7 +17,8 @@ BASE_URL = "https://mr.gov.il/ilgstorefront/he"
 USER_AGENT = "Mozilla/5.0 (tender-agent portfolio project)"
 IT_CATEGORY = "ZD17"
 ATTEMPTS = 3
-MIN_INTERVAL = 1.0
+# Requested by https://mr.gov.il/ilgstorefront/robots.txt (Crawl-delay: 10).
+MIN_INTERVAL = 10.0
 MAX_WAIT = 60.0
 MAX_FILE_SIZE = 30 * 1024 * 1024
 
@@ -84,7 +85,7 @@ class PortalClient:
             except _Retryable as error:
                 if attempt == ATTEMPTS:
                     raise PortalError(f"{url}: {error} after {ATTEMPTS} attempts") from error
-                wait = error.wait if error.wait is not None else 2.0**attempt
+                wait = error.wait if error.wait is not None else MIN_INTERVAL * 2**attempt
                 self._sleep(min(wait, MAX_WAIT))
         raise AssertionError("unreachable")
 
