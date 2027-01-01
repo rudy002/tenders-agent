@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -133,7 +134,9 @@ def _parse_date(text: str) -> datetime | None:
 
 
 def _text(tag: Tag) -> str:
-    return " ".join(tag.get_text(" ").split())
+    text = " ".join(tag.get_text(" ").split())
+    # Control and direction characters could alter the terminal this text is printed to.
+    return "".join(item for item in text if unicodedata.category(item) not in {"Cc", "Cf"})
 
 
 def _required(parent: Tag, selector: str) -> str:

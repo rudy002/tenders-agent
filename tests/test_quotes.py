@@ -37,6 +37,28 @@ def test_changed_number_is_not_accepted():
     assert not quote_is_on_page("ניסיון של 5 שנים לפחות", 1, pages)
 
 
+@pytest.mark.parametrize(
+    ("page_text", "quote"),
+    [
+        ("15 years of experience", "5 years of experience"),
+        ("a budget of at least 1000", "a budget of at least 100"),
+        ("a minimum ratio of 1.5", "a minimum ratio of 15"),
+        ("a minimum ratio of 1.5", "a minimum ratio of 1"),
+        ("1.5 years of experience", "5 years of experience"),
+        ("between 1 and 5 projects, 1 5 in total", "between 1 and 5 projects, 15 in total"),
+    ],
+)
+def test_part_of_a_number_is_not_accepted(page_text, quote):
+    pages = [Page(1, "", page_text, PageState.READABLE)]
+    assert quote_is_on_page(page_text, 1, pages)
+    assert not quote_is_on_page(quote, 1, pages)
+
+
+def test_number_followed_by_the_next_clause():
+    pages = [Page(1, "", "ניסיון לפי חלופה :1\n.4.3.2 המציע", PageState.READABLE)]
+    assert quote_is_on_page("ניסיון לפי חלופה 1", 1, pages)
+
+
 @pytest.mark.parametrize("quote", ["", "...", "תנאי סף"])
 def test_short_quotes_prove_nothing(quote):
     assert not quote_is_on_page(quote, 6, PAGES)

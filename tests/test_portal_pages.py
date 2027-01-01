@@ -90,3 +90,8 @@ def test_unknown_tender_is_an_error():
 def test_document_outside_the_known_layout_is_an_error():
     with pytest.raises(PortalFormatError, match="documents"):
         parse_tender(tender_page('<a class="download-link" data-name="A1"></a>'), "4000000001")
+
+
+def test_control_characters_are_removed_from_text():
+    html = tender_page().replace("מערכת מידע", "מערכת\x1b]0;x\x07 \u202eמידע\x9b2J")
+    assert parse_tender(html, "4000000001").title == "מערכת]0;x מידע2J"
