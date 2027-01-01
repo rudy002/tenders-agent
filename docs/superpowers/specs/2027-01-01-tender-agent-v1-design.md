@@ -21,7 +21,8 @@ Le projet sert aussi de pièce de portfolio : la qualité des réponses doit êt
 ### Hors de la V1
 
 - V2 : page web de démo en ligne, connexion, données séparées par entreprise, vidéo.
-- V3 : surveillance automatique, alertes, éventuellement AWS.
+- V3 : surveillance automatique, alertes, éventuellement AWS. Les offres seront d'abord filtrées par des
+  règles gratuites, puis par un petit modèle, avant toute analyse complète.
 - Non prévu : rédaction de l'offre, calcul du prix, autres secteurs, OCR des PDF scannés.
 
 ## 2. Ce qui a été constaté sur le portail (2027-01-01)
@@ -37,7 +38,9 @@ Le projet sert aussi de pièce de portfolio : la qualité des réponses doit êt
 - Certaines fiches sont des tests (בדיקה) ou annulées : elles sont exclues de l'évaluation.
 - Une réponse aux questions peut être un dossier complet révisé. Le document qui fait foi est à définir au
   plan 2.
-- `robots.txt` redirige vers une page de connexion. Les conditions d'utilisation n'ont pas été trouvées.
+- Les règles pour les robots sont à `/ilgstorefront/robots.txt`, et non à la racine du site : une page toutes
+  les 10 secondes, visites entre 04:00 et 08:45 UTC, panier et compte interdits. Les pages d'appels d'offres et
+  les documents ne sont pas interdits. Les conditions d'utilisation n'ont pas été trouvées.
 
 ## 3. Architecture
 
@@ -76,7 +79,7 @@ Les étapes sont fixes. Seule l'étape 4 est un agent, avec des outils et un nom
 
 - Une commande `sync` enregistre les fiches récentes de la catégorie dans la base.
 - Les PDF ne sont téléchargés que lorsqu'un dossier est demandé.
-- Au plus une requête par seconde, sans parallélisme, avec un User-Agent qui nomme le projet.
+- Au plus une requête toutes les 10 secondes, sans parallélisme, avec un User-Agent qui nomme le projet.
 - Chaque fichier est identifié par son empreinte SHA-256. Une nouvelle empreinte crée une nouvelle
   version du dossier, et une nouvelle analyse est nécessaire.
 - Seules les adresses du domaine `mr.gov.il` sont acceptées. Taille maximale : 30 Mo par fichier.
@@ -97,6 +100,9 @@ l'ancien, et les deux citations sont gardées.
 Chaque condition contient :
 
 - `text` : la condition reformulée simplement ;
+- `source` : `statutory` (exigée par la loi dans tous les appels d'offres) ou `specific` (choisie par l'acheteur) ;
+- `evidence` : les justificatifs à joindre, s'ils sont indiqués ;
+- `as_of` : la date à laquelle la condition doit être remplie, si le texte en donne une ;
 - `quote`, `document`, `page` : la preuve ;
 - `kind` : `company_fact` (fait vérifiable sur l'entreprise) ou `submission_action` (à faire pour
   candidater, comme fournir une garantie ou signer une annexe).
@@ -115,7 +121,9 @@ L'agent donne un statut à chaque condition `company_fact` :
 - `unknown` : l'information manque ou le texte est ambigu.
 
 Une information absente du profil donne toujours `unknown`, jamais `not_met`. Chaque statut cite le
-champ du profil utilisé. Les durées et les dates sont évaluées à la date limite de dépôt.
+champ du profil utilisé. Les durées et les dates sont évaluées à
+la date `as_of` de la condition, ou à défaut à la date limite de dépôt. Si une condition vise aussi les sociétés
+liées (בעלי זיקה) et que le profil n'en parle pas, le statut est `unknown`.
 
 L'agent a deux outils en lecture seule : `search_document(query)` et `read_page(document, page)`. Il est
 limité à 15 appels d'outils par dossier. Au-delà, les conditions restantes passent à `unknown`.
@@ -170,6 +178,7 @@ Tables principales : `tenders`, `documents`, `pages`, `profiles`, `runs`, `run_s
 |---|---|---|
 | `search_tenders` | mots-clés, date limite minimale | fiches de la base locale |
 | `get_tender_documents` | numéro de l'appel d'offres | documents, versions, pages illisibles |
+| `search_tender_documents` | numéro, question | passages avec document et page |
 | `check_eligibility` | numéro, profil | `run_id`, état et résultat s'il est prêt |
 
 Une analyse peut dépasser le délai d'attente d'un client MCP. `check_eligibility` la lance donc en
@@ -186,6 +195,7 @@ Le serveur fonctionne en local par stdio. L'authentification arrive avec la mise
 | Erreur 4xx du portail | pas de nouvel essai, sauf 429 : attente puis reprise |
 | Page du portail dont la structure a changé | erreur explicite, jamais une liste vide silencieuse |
 | Aucun dossier principal | résultat « à vérifier », avec la raison |
+| Un lot de pages échoue pendant l'extraction | étape en échec, jamais un résultat partiel silencieux |
 | Limite ou panne de l'API du modèle | 3 essais espacés, puis étape en échec |
 | Réponse du modèle au mauvais format | un nouvel essai, puis étape en échec |
 | Budget dépassé | arrêt de l'analyse, coût affiché |
@@ -260,7 +270,7 @@ README publie les résultats réels, même s'ils sont moins bons.
 ## 14. La V1 est terminée quand
 
 - une commande analyse un vrai dossier et affiche le verdict avec ses citations ;
-- les 3 outils MCP fonctionnent depuis un client MCP ;
+- les 4 outils MCP fonctionnent depuis un client MCP ;
 - une analyse interrompue reprend sans refaire les étapes terminées ;
 - les résultats sur les 20 dossiers réservés sont publiés dans le README ;
 - une personne extérieure peut lancer le projet avec Docker en suivant le README.
@@ -270,3 +280,23 @@ README publie les résultats réels, même s'ils sont moins bons.
 - **Conditions d'utilisation du portail** : à trouver ou à demander avant la mise en ligne de la V2. Si
   elles interdisent la collecte automatique, l'agent acceptera des PDF fournis par l'utilisateur.
 - **Coût réel par dossier** : inconnu tant que l'extraction n'a pas été mesurée à l'étape 3.
+- **Droits sur les documents** : un autre projet (Michrazon) a choisi, par prudence, de ne jamais télécharger
+  ni résumer les dossiers du portail avant l'avis d'un avocat. Ici, les PDF restent en local et ne sont jamais
+  republiés. La question doit être réglée avant une démo publique.
+- **Horaires de visite** : le portail demande aux robots de venir entre 04:00 et 08:45 UTC. Reste à décider si
+  cela s'applique aussi à un dossier demandé à la main.
+
+## 16. Projets étudiés
+
+Étude du 2027-01-01. Seules des idées sont reprises, aucun code.
+
+| Projet | Idée retenue | Limite observée |
+|---|---|---|
+| [shanilabin/tender-agent](https://github.com/shanilabin/tender-agent) | règles du portail, filtrage gratuit avant le LLM | l'analyse des documents n'est pas encore faite |
+| [israeli-tender-proposal-builder](https://github.com/peleg-jpg/israeli-tender-proposal-builder) | conditions légales ou propres à l'acheteur, justificatifs, sociétés liées | instructions pour un assistant, sans contrôle des citations |
+| [IdanGrapie/tender-extractor](https://github.com/IdanGrapie/tender-extractor) | repérer les pages utiles par lots | les lots en erreur sont ignorés, la confiance est notée par le LLM |
+| [ofir09/tendy-mcp](https://github.com/ofir09/tendy-mcp) | recherche dans les documents par MCP | service payant, code non publié |
+| [benforcapita/michrazon](https://github.com/benforcapita/michrazon) | prudence sur les droits, budget contrôlé par code | alertes seulement, les dossiers ne sont pas lus |
+
+La distinction entre conditions légales et propres à l'acheteur vient du projet israeli-tender-proposal-builder et renvoie au
+règlement israélien sur les appels d'offres (תקנה 6). Elle est à vérifier dans le texte officiel au plan 2.

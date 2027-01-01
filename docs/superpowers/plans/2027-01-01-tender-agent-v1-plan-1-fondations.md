@@ -35,7 +35,7 @@ au moment de les commencer, car ils dépendent de ce que le précédent aura mes
 
 - Python `>=3.14`, dépendances gérées par `uv`, `uv.lock` commité.
 - Code, messages affichés et commits en anglais.
-- Au plus une requête par seconde vers le portail, sans parallélisme, avec un User-Agent qui nomme le projet.
+- Au plus une requête toutes les 10 secondes vers le portail, sans parallélisme, avec un User-Agent qui nomme le projet.
 - Seules les adresses du domaine `mr.gov.il` sont acceptées. Taille maximale : 30 Mo par fichier.
 - 3 essais espacés pour les timeouts, les erreurs 5xx et 429. Aucun nouvel essai pour les autres erreurs 4xx.
 - Délais : 30 s pour une page, 60 s pour un PDF.
