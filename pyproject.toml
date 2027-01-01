@@ -15,7 +15,7 @@ dependencies = [
 ]
 
 [project.scripts]
-tender-agent = "tender_agent:main"
+tender-agent = "tender_agent.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.13.6,<0.14.0"]
